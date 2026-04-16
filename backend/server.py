@@ -6,9 +6,10 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Dict, Any
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+import random
 
 
 ROOT_DIR = Path(__file__).parent
@@ -28,7 +29,7 @@ api_router = APIRouter(prefix="/api")
 
 # Define Models
 class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+    model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     client_name: str
@@ -37,34 +38,146 @@ class StatusCheck(BaseModel):
 class StatusCheckCreate(BaseModel):
     client_name: str
 
-# Add your routes to the router instead of directly to app
+class DashboardMetrics(BaseModel):
+    active_alerts: int
+    avg_risk_score: int
+    blocked_ips: int
+    ai_accuracy: float
+
+class ThreatEvent(BaseModel):
+    id: str
+    timestamp: str
+    threat_type: str
+    source_ip: str
+    risk_score: int
+    action_taken: str
+    rule_triggered: str
+
+class TrendDataPoint(BaseModel):
+    timestamp: str
+    external_threats: int
+    insider_threats: int
+
+class RiskDistribution(BaseModel):
+    risk_level: str
+    percentage: int
+    count: int
+
+
+# Mock data generation functions
+def generate_threat_events(count: int = 50) -> List[Dict[str, Any]]:
+    """Generate mock threat events for the timeline"""
+    threat_types = ["External", "Insider", "Malware", "Phishing", "DDoS"]
+    actions = ["Blocked", "Flagged", "Quarantined", "Monitored"]
+    rules = ["Rule Rate Triggered", "Behavioral Analysis", "Signature Match", "Anomaly Detection"]
+    
+    events = []
+    base_time = datetime.now(timezone.utc)
+    
+    for i in range(count):
+        time_offset = timedelta(minutes=random.randint(1, 1440))
+        event_time = base_time - time_offset
+        
+        event = {
+            "id": str(uuid.uuid4()),
+            "timestamp": event_time.strftime("%Y-%m-%d %H:%M:%S"),
+            "threat_type": random.choice(threat_types),
+            "source_ip": f"{random.randint(1, 255)}.{random.randint(1, 255)}.{random.randint(1, 255)}.{random.randint(1, 255)}",
+            "risk_score": random.randint(20, 99),
+            "action_taken": random.choice(actions),
+            "rule_triggered": random.choice(rules)
+        }
+        events.append(event)
+    
+    return sorted(events, key=lambda x: x['timestamp'], reverse=True)
+
+
+def generate_trend_data() -> List[Dict[str, Any]]:
+    """Generate trend data for the last 12 hours"""
+    data = []
+    base_time = datetime.now(timezone.utc)
+    
+    for i in range(12, 0, -1):
+        time_point = base_time - timedelta(hours=i)
+        data.append({
+            "timestamp": time_point.strftime("%I %p"),
+            "external_threats": random.randint(40, 100),
+            "insider_threats": random.randint(20, 60)
+        })
+    
+    return data
+
+
+def generate_risk_distribution() -> List[Dict[str, Any]]:
+    """Generate risk distribution data"""
+    return [
+        {"risk_level": "High", "percentage": 25, "count": 262},
+        {"risk_level": "Medium", "percentage": 35, "count": 367},
+        {"risk_level": "Low", "percentage": 40, "count": 413}
+    ]
+
+
+# API Routes
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Enterprise AI Security Dashboard API"}
 
+
+@api_router.get("/dashboard/metrics", response_model=DashboardMetrics)
+async def get_dashboard_metrics():
+    """Get main KPI metrics for the dashboard"""
+    return DashboardMetrics(
+        active_alerts=random.randint(10, 20),
+        avg_risk_score=random.randint(58, 68),
+        blocked_ips=random.randint(1000, 1100),
+        ai_accuracy=round(random.uniform(93.5, 95.5), 1)
+    )
+
+
+@api_router.get("/dashboard/threats", response_model=List[ThreatEvent])
+async def get_threat_events():
+    """Get recent threat events for the timeline"""
+    events = generate_threat_events(50)
+    return [ThreatEvent(**event) for event in events]
+
+
+@api_router.get("/dashboard/trend", response_model=List[TrendDataPoint])
+async def get_threat_trend():
+    """Get threat trend data over time"""
+    trend_data = generate_trend_data()
+    return [TrendDataPoint(**point) for point in trend_data]
+
+
+@api_router.get("/dashboard/risk-distribution", response_model=List[RiskDistribution])
+async def get_risk_distribution():
+    """Get risk distribution breakdown"""
+    distribution = generate_risk_distribution()
+    return [RiskDistribution(**item) for item in distribution]
+
+
+# Original status check routes
 @api_router.post("/status", response_model=StatusCheck)
 async def create_status_check(input: StatusCheckCreate):
     status_dict = input.model_dump()
     status_obj = StatusCheck(**status_dict)
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
     doc = status_obj.model_dump()
     doc['timestamp'] = doc['timestamp'].isoformat()
     
     _ = await db.status_checks.insert_one(doc)
     return status_obj
 
+
 @api_router.get("/status", response_model=List[StatusCheck])
 async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
     status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
     
-    # Convert ISO string timestamps back to datetime objects
     for check in status_checks:
         if isinstance(check['timestamp'], str):
             check['timestamp'] = datetime.fromisoformat(check['timestamp'])
     
     return status_checks
+
 
 # Include the router in the main app
 app.include_router(api_router)
