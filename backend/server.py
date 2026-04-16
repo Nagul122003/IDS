@@ -63,6 +63,28 @@ class RiskDistribution(BaseModel):
     percentage: int
     count: int
 
+class UserRiskScore(BaseModel):
+    user_id: str
+    username: str
+    department: str
+    current_risk_score: int
+    last_activity: str
+    status: str
+
+class AutomatedAction(BaseModel):
+    id: str
+    timestamp: str
+    trigger: str
+    action_taken: str
+    target: str
+    result: str
+
+class PerformanceMetric(BaseModel):
+    detection_method: str
+    detection_rate: float
+    false_positives: int
+    response_time: float
+
 
 # Mock data generation functions
 def generate_threat_events(count: int = 50) -> List[Dict[str, Any]]:
@@ -117,6 +139,72 @@ def generate_risk_distribution() -> List[Dict[str, Any]]:
     ]
 
 
+def generate_user_risk_scores() -> List[Dict[str, Any]]:
+    """Generate risk scores per user"""
+    departments = ["Engineering", "Finance", "HR", "Sales", "IT", "Operations"]
+    statuses = ["Active", "Flagged", "Blocked", "Monitoring"]
+    users = []
+    
+    for i in range(1, 21):
+        risk_score = random.randint(0, 100)
+        status = "Active" if risk_score < 40 else "Flagged" if risk_score < 70 else "Blocked"
+        
+        users.append({
+            "user_id": f"USR{1000 + i}",
+            "username": f"user{i}@company.com",
+            "department": random.choice(departments),
+            "current_risk_score": risk_score,
+            "last_activity": (datetime.now(timezone.utc) - timedelta(minutes=random.randint(1, 120))).strftime("%Y-%m-%d %H:%M:%S"),
+            "status": status
+        })
+    
+    return sorted(users, key=lambda x: x['current_risk_score'], reverse=True)
+
+
+def generate_automated_actions() -> List[Dict[str, Any]]:
+    """Generate automated response actions log"""
+    triggers = ["High Risk Score Detected", "Brute Force Attempt", "Unusual Access Pattern", "Policy Violation", "Insider Threat Alert"]
+    actions = ["Session Terminated", "IP Blocked", "Account Locked", "Alert Sent to Admin", "Access Restricted"]
+    targets = ["User Account", "IP Address", "Network Segment", "Application Access", "File System"]
+    results = ["Success", "Success", "Success", "Partial", "Failed"]
+    
+    actions_log = []
+    base_time = datetime.now(timezone.utc)
+    
+    for i in range(15):
+        time_offset = timedelta(minutes=random.randint(5, 180))
+        action_time = base_time - time_offset
+        
+        actions_log.append({
+            "id": str(uuid.uuid4()),
+            "timestamp": action_time.strftime("%Y-%m-%d %H:%M:%S"),
+            "trigger": random.choice(triggers),
+            "action_taken": random.choice(actions),
+            "target": random.choice(targets),
+            "result": random.choice(results)
+        })
+    
+    return sorted(actions_log, key=lambda x: x['timestamp'], reverse=True)
+
+
+def generate_performance_comparison() -> List[Dict[str, Any]]:
+    """Generate AI vs Traditional detection comparison"""
+    return [
+        {
+            "detection_method": "AI-Based Detection",
+            "detection_rate": 94.2,
+            "false_positives": 12,
+            "response_time": 0.45
+        },
+        {
+            "detection_method": "Traditional Rule-Based",
+            "detection_rate": 76.8,
+            "false_positives": 89,
+            "response_time": 2.34
+        }
+    ]
+
+
 # API Routes
 @api_router.get("/")
 async def root():
@@ -153,6 +241,27 @@ async def get_risk_distribution():
     """Get risk distribution breakdown"""
     distribution = generate_risk_distribution()
     return [RiskDistribution(**item) for item in distribution]
+
+
+@api_router.get("/dashboard/user-risks", response_model=List[UserRiskScore])
+async def get_user_risk_scores():
+    """Get risk scores per user"""
+    users = generate_user_risk_scores()
+    return [UserRiskScore(**user) for user in users]
+
+
+@api_router.get("/dashboard/automated-actions", response_model=List[AutomatedAction])
+async def get_automated_actions():
+    """Get automated response actions log"""
+    actions = generate_automated_actions()
+    return [AutomatedAction(**action) for action in actions]
+
+
+@api_router.get("/dashboard/performance", response_model=List[PerformanceMetric])
+async def get_performance_comparison():
+    """Get AI vs Traditional detection performance comparison"""
+    metrics = generate_performance_comparison()
+    return [PerformanceMetric(**metric) for metric in metrics]
 
 
 # Original status check routes

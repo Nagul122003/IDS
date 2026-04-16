@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import '@/App.css';
 import axios from 'axios';
-import { AreaChart, Area, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
-import { Shield, AlertTriangle, Ban, Target, Activity, Clock, Menu, X } from 'lucide-react';
+import { AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
+import { Shield, AlertTriangle, Ban, Target, Activity, Clock, Menu, X, Users, Zap, TrendingUp } from 'lucide-react';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
@@ -20,6 +20,9 @@ function App() {
   const [threats, setThreats] = useState([]);
   const [trendData, setTrendData] = useState([]);
   const [riskData, setRiskData] = useState([]);
+  const [userRisks, setUserRisks] = useState([]);
+  const [automatedActions, setAutomatedActions] = useState([]);
+  const [performance, setPerformance] = useState([]);
   const [loading, setLoading] = useState(true);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeView, setActiveView] = useState('dashboard');
@@ -27,17 +30,23 @@ function App() {
   // Fetch all dashboard data
   const fetchDashboardData = async () => {
     try {
-      const [metricsRes, threatsRes, trendRes, riskRes] = await Promise.all([
+      const [metricsRes, threatsRes, trendRes, riskRes, userRisksRes, actionsRes, perfRes] = await Promise.all([
         axios.get(`${API}/dashboard/metrics`),
         axios.get(`${API}/dashboard/threats`),
         axios.get(`${API}/dashboard/trend`),
-        axios.get(`${API}/dashboard/risk-distribution`)
+        axios.get(`${API}/dashboard/risk-distribution`),
+        axios.get(`${API}/dashboard/user-risks`),
+        axios.get(`${API}/dashboard/automated-actions`),
+        axios.get(`${API}/dashboard/performance`)
       ]);
 
       setMetrics(metricsRes.data);
       setThreats(threatsRes.data);
       setTrendData(trendRes.data);
       setRiskData(riskRes.data);
+      setUserRisks(userRisksRes.data);
+      setAutomatedActions(actionsRes.data);
+      setPerformance(perfRes.data);
       setLoading(false);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
@@ -47,7 +56,6 @@ function App() {
 
   useEffect(() => {
     fetchDashboardData();
-    // Refresh data every 30 seconds for real-time feel
     const interval = setInterval(fetchDashboardData, 30000);
     return () => clearInterval(interval);
   }, []);
@@ -55,7 +63,7 @@ function App() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen bg-gray-900">
-        <div className="text-white text-xl">Loading Dashboard...</div>
+        <div className="text-white text-xl">Loading SOC Dashboard...</div>
       </div>
     );
   }
@@ -70,7 +78,10 @@ function App() {
           {sidebarOpen && (
             <div className="flex items-center gap-2">
               <Shield className="w-6 h-6 text-blue-500" />
-              <span className="font-bold text-sm">SOC CONTROLS</span>
+              <div>
+                <span className="font-bold text-sm block">SOC CONTROLS</span>
+                <span className="text-xs text-gray-400">Member 4 - Dashboard</span>
+              </div>
             </div>
           )}
           <button
@@ -94,6 +105,45 @@ function App() {
           >
             <Activity className="w-5 h-5" />
             {sidebarOpen && <span>Dashboard</span>}
+          </button>
+
+          <button
+            onClick={() => setActiveView('user-risks')}
+            className={`w-full flex items-center gap-3 p-3 rounded mb-2 transition ${
+              activeView === 'user-risks'
+                ? 'bg-blue-600 text-white'
+                : 'hover:bg-gray-700 text-gray-300'
+            }`}
+            data-testid="nav-user-risks-btn"
+          >
+            <Users className="w-5 h-5" />
+            {sidebarOpen && <span>User Risk Scores</span>}
+          </button>
+
+          <button
+            onClick={() => setActiveView('automated-actions')}
+            className={`w-full flex items-center gap-3 p-3 rounded mb-2 transition ${
+              activeView === 'automated-actions'
+                ? 'bg-blue-600 text-white'
+                : 'hover:bg-gray-700 text-gray-300'
+            }`}
+            data-testid="nav-automated-actions-btn"
+          >
+            <Zap className="w-5 h-5" />
+            {sidebarOpen && <span>Automated Actions</span>}
+          </button>
+
+          <button
+            onClick={() => setActiveView('performance')}
+            className={`w-full flex items-center gap-3 p-3 rounded mb-2 transition ${
+              activeView === 'performance'
+                ? 'bg-blue-600 text-white'
+                : 'hover:bg-gray-700 text-gray-300'
+            }`}
+            data-testid="nav-performance-btn"
+          >
+            <TrendingUp className="w-5 h-5" />
+            {sidebarOpen && <span>Performance Comparison</span>}
           </button>
 
           <button
@@ -131,7 +181,7 @@ function App() {
             <Shield className="w-8 h-8 text-blue-500" />
             <div>
               <h1 className="text-2xl font-bold" data-testid="dashboard-title">Enterprise AI Security Dashboard</h1>
-              <p className="text-gray-400 text-sm">Real-time monitoring and AI-driven threat mitigation</p>
+              <p className="text-gray-400 text-sm">Real-time monitoring and AI-driven threat mitigation | Member 4 Project</p>
             </div>
           </div>
         </header>
@@ -173,9 +223,12 @@ function App() {
 
               {/* Charts Row */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-                {/* Threat Origin Trend */}
+                {/* Threat Origin Trend - M4 Task 2 */}
                 <div className="lg:col-span-2 bg-gray-800 rounded-lg p-6 border border-gray-700">
-                  <h3 className="text-lg font-semibold mb-4" data-testid="threat-trend-title">Threat Origin Trend</h3>
+                  <h3 className="text-lg font-semibold mb-4" data-testid="threat-trend-title">
+                    Threat Origin Trend (External vs Insider)
+                  </h3>
+                  <p className="text-sm text-gray-400 mb-4">Comparison chart for research paper results section</p>
                   <ResponsiveContainer width="100%" height={300}>
                     <AreaChart data={trendData}>
                       <defs>
@@ -260,7 +313,7 @@ function App() {
               {/* Threat Timeline */}
               <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="text-lg font-semibold" data-testid="threat-timeline-title">Threat Timeline</h3>
+                  <h3 className="text-lg font-semibold" data-testid="threat-timeline-title">Threat Timeline & Recent Alerts</h3>
                   <span className="text-sm text-gray-400">Real-time Threat Log</span>
                 </div>
                 <div className="overflow-x-auto">
@@ -294,15 +347,13 @@ function App() {
                           </td>
                           <td className="p-3 font-mono text-sm">{threat.source_ip}</td>
                           <td className="p-3">
-                            <div className="flex items-center gap-2">
-                              <span className={`font-semibold ${
-                                threat.risk_score >= 70 ? 'text-red-500' :
-                                threat.risk_score >= 40 ? 'text-yellow-500' :
-                                'text-green-500'
-                              }`}>
-                                {threat.risk_score}
-                              </span>
-                            </div>
+                            <span className={`font-semibold ${
+                              threat.risk_score >= 70 ? 'text-red-500' :
+                              threat.risk_score >= 40 ? 'text-yellow-500' :
+                              'text-green-500'
+                            }`}>
+                              {threat.risk_score}
+                            </span>
                           </td>
                           <td className="p-3">
                             <span className={`px-2 py-1 rounded text-xs ${
@@ -323,6 +374,175 @@ function App() {
             </>
           )}
 
+          {/* User Risk Scores View - M4 Task 1 */}
+          {activeView === 'user-risks' && (
+            <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h2 className="text-xl font-bold">Risk Scores Per User</h2>
+                  <p className="text-sm text-gray-400 mt-1">Real-time display of user risk scores from M2's AI model</p>
+                </div>
+                <Users className="w-8 h-8 text-blue-500" />
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-700">
+                    <tr>
+                      <th className="p-3 text-left">User ID</th>
+                      <th className="p-3 text-left">Username</th>
+                      <th className="p-3 text-left">Department</th>
+                      <th className="p-3 text-left">Risk Score</th>
+                      <th className="p-3 text-left">Last Activity</th>
+                      <th className="p-3 text-left">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {userRisks.map((user) => (
+                      <tr key={user.user_id} className="border-b border-gray-700 hover:bg-gray-750" data-testid="user-risk-row">
+                        <td className="p-3 font-mono">{user.user_id}</td>
+                        <td className="p-3">{user.username}</td>
+                        <td className="p-3">{user.department}</td>
+                        <td className="p-3">
+                          <div className="flex items-center gap-2">
+                            <div className="w-32 bg-gray-700 rounded-full h-2">
+                              <div
+                                className={`h-2 rounded-full ${
+                                  user.current_risk_score >= 70 ? 'bg-red-500' :
+                                  user.current_risk_score >= 40 ? 'bg-yellow-500' :
+                                  'bg-green-500'
+                                }`}
+                                style={{ width: `${user.current_risk_score}%` }}
+                              />
+                            </div>
+                            <span className={`font-bold ${
+                              user.current_risk_score >= 70 ? 'text-red-500' :
+                              user.current_risk_score >= 40 ? 'text-yellow-500' :
+                              'text-green-500'
+                            }`}>
+                              {user.current_risk_score}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="p-3 text-gray-400">{user.last_activity}</td>
+                        <td className="p-3">
+                          <span className={`px-2 py-1 rounded text-xs ${
+                            user.status === 'Blocked' ? 'bg-red-500/20 text-red-400' :
+                            user.status === 'Flagged' ? 'bg-yellow-500/20 text-yellow-400' :
+                            user.status === 'Monitoring' ? 'bg-blue-500/20 text-blue-400' :
+                            'bg-green-500/20 text-green-400'
+                          }`}>
+                            {user.status}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Automated Actions View - From M3 Integration */}
+          {activeView === 'automated-actions' && (
+            <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+              <div className="flex items-center justify-between mb-4">
+                <div>
+                  <h2 className="text-xl font-bold">Automated Response Actions Log</h2>
+                  <p className="text-sm text-gray-400 mt-1">Actions from M3's automated response system</p>
+                </div>
+                <Zap className="w-8 h-8 text-yellow-500" />
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="bg-gray-700">
+                    <tr>
+                      <th className="p-3 text-left">Timestamp</th>
+                      <th className="p-3 text-left">Trigger</th>
+                      <th className="p-3 text-left">Action Taken</th>
+                      <th className="p-3 text-left">Target</th>
+                      <th className="p-3 text-left">Result</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {automatedActions.map((action) => (
+                      <tr key={action.id} className="border-b border-gray-700 hover:bg-gray-750" data-testid="action-row">
+                        <td className="p-3 text-gray-400">{action.timestamp}</td>
+                        <td className="p-3">
+                          <span className="px-2 py-1 rounded text-xs bg-red-500/20 text-red-400">
+                            {action.trigger}
+                          </span>
+                        </td>
+                        <td className="p-3 font-semibold">{action.action_taken}</td>
+                        <td className="p-3 text-gray-300">{action.target}</td>
+                        <td className="p-3">
+                          <span className={`px-2 py-1 rounded text-xs ${
+                            action.result === 'Success' ? 'bg-green-500/20 text-green-400' :
+                            action.result === 'Partial' ? 'bg-yellow-500/20 text-yellow-400' :
+                            'bg-red-500/20 text-red-400'
+                          }`}>
+                            {action.result}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
+
+          {/* Performance Comparison View - M4 Task 3 */}
+          {activeView === 'performance' && (
+            <div>
+              <div className="bg-gray-800 rounded-lg p-6 border border-gray-700 mb-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h2 className="text-xl font-bold">Performance Comparison: AI vs Traditional</h2>
+                    <p className="text-sm text-gray-400 mt-1">M4 Task 3 - Outcome 4 for research paper</p>
+                  </div>
+                  <TrendingUp className="w-8 h-8 text-green-500" />
+                </div>
+                <ResponsiveContainer width="100%" height={400}>
+                  <BarChart data={performance}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                    <XAxis dataKey="detection_method" stroke="#9ca3af" />
+                    <YAxis stroke="#9ca3af" />
+                    <Tooltip
+                      contentStyle={{ backgroundColor: '#1f2937', border: '1px solid #374151', borderRadius: '8px' }}
+                    />
+                    <Legend />
+                    <Bar dataKey="detection_rate" fill="#10b981" name="Detection Rate (%)" />
+                    <Bar dataKey="false_positives" fill="#ef4444" name="False Positives" />
+                    <Bar dataKey="response_time" fill="#3b82f6" name="Response Time (s)" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {performance.map((metric, index) => (
+                  <div key={index} className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+                    <h3 className="text-lg font-bold mb-4">{metric.detection_method}</h3>
+                    <div className="space-y-3">
+                      <div className="flex justify-between">
+                        <span className="text-gray-400">Detection Rate:</span>
+                        <span className="font-bold text-green-500">{metric.detection_rate}%</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-400">False Positives:</span>
+                        <span className="font-bold text-red-500">{metric.false_positives}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-gray-400">Response Time:</span>
+                        <span className="font-bold text-blue-500">{metric.response_time}s</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* All Threats View */}
           {activeView === 'threats' && (
             <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
               <h2 className="text-xl font-bold mb-4">All Threat Events</h2>
