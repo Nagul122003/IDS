@@ -70,10 +70,16 @@ function App() {
 
   return (
     <div className="flex h-screen bg-gray-900 text-gray-100">
+      {/* Animated Background Elements */}
+      <div className="cyber-orb orb-1"></div>
+      <div className="cyber-orb orb-2"></div>
+      <div className="cyber-orb orb-3"></div>
+      <div className="cyber-lines"></div>
+      
       {/* Sidebar */}
       <aside className={`${
         sidebarOpen ? 'w-64' : 'w-20'
-      } bg-gray-800 border-r border-gray-700 transition-all duration-300 flex flex-col`}>
+      } sidebar-glass transition-all duration-300 flex flex-col relative z-10`}>
         <div className="p-4 border-b border-gray-700 flex items-center justify-between">
           {sidebarOpen && (
             <div className="flex items-center gap-2">
@@ -96,10 +102,10 @@ function App() {
         <nav className="flex-1 p-4">
           <button
             onClick={() => setActiveView('dashboard')}
-            className={`w-full flex items-center gap-3 p-3 rounded mb-2 transition ${
+            className={`w-full flex items-center gap-3 p-3 rounded mb-2 transition btn-glow ${
               activeView === 'dashboard'
-                ? 'bg-blue-600 text-white'
-                : 'hover:bg-gray-700 text-gray-300'
+                ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/50'
+                : 'hover:bg-gray-700/50 text-gray-300'
             }`}
             data-testid="nav-dashboard-btn"
           >
@@ -109,10 +115,10 @@ function App() {
 
           <button
             onClick={() => setActiveView('user-risks')}
-            className={`w-full flex items-center gap-3 p-3 rounded mb-2 transition ${
+            className={`w-full flex items-center gap-3 p-3 rounded mb-2 transition btn-glow ${
               activeView === 'user-risks'
-                ? 'bg-blue-600 text-white'
-                : 'hover:bg-gray-700 text-gray-300'
+                ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/50'
+                : 'hover:bg-gray-700/50 text-gray-300'
             }`}
             data-testid="nav-user-risks-btn"
           >
@@ -122,10 +128,10 @@ function App() {
 
           <button
             onClick={() => setActiveView('automated-actions')}
-            className={`w-full flex items-center gap-3 p-3 rounded mb-2 transition ${
+            className={`w-full flex items-center gap-3 p-3 rounded mb-2 transition btn-glow ${
               activeView === 'automated-actions'
-                ? 'bg-blue-600 text-white'
-                : 'hover:bg-gray-700 text-gray-300'
+                ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/50'
+                : 'hover:bg-gray-700/50 text-gray-300'
             }`}
             data-testid="nav-automated-actions-btn"
           >
@@ -135,10 +141,10 @@ function App() {
 
           <button
             onClick={() => setActiveView('performance')}
-            className={`w-full flex items-center gap-3 p-3 rounded mb-2 transition ${
+            className={`w-full flex items-center gap-3 p-3 rounded mb-2 transition btn-glow ${
               activeView === 'performance'
-                ? 'bg-blue-600 text-white'
-                : 'hover:bg-gray-700 text-gray-300'
+                ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/50'
+                : 'hover:bg-gray-700/50 text-gray-300'
             }`}
             data-testid="nav-performance-btn"
           >
@@ -148,10 +154,10 @@ function App() {
 
           <button
             onClick={() => setActiveView('threats')}
-            className={`w-full flex items-center gap-3 p-3 rounded mb-2 transition ${
+            className={`w-full flex items-center gap-3 p-3 rounded mb-2 transition btn-glow ${
               activeView === 'threats'
-                ? 'bg-blue-600 text-white'
-                : 'hover:bg-gray-700 text-gray-300'
+                ? 'bg-gradient-to-r from-blue-600 to-blue-500 text-white shadow-lg shadow-blue-500/50'
+                : 'hover:bg-gray-700/50 text-gray-300'
             }`}
             data-testid="nav-threat-log-btn"
           >
@@ -160,14 +166,14 @@ function App() {
           </button>
 
           <button
-            className="w-full flex items-center gap-3 p-3 rounded mb-2 hover:bg-gray-700 text-gray-300"
+            className="w-full flex items-center gap-3 p-3 rounded mb-2 hover:bg-gray-700/50 text-gray-300 transition"
             data-testid="nav-system-status-btn"
           >
             <Target className="w-5 h-5 text-green-500" />
             {sidebarOpen && (
               <div className="flex items-center justify-between w-full">
                 <span>System Status</span>
-                <span className="text-xs bg-green-500 text-white px-2 py-1 rounded">ACTIVE</span>
+                <span className="text-xs bg-green-500 text-white px-2 py-1 rounded status-pulse">ACTIVE</span>
               </div>
             )}
           </button>
@@ -175,12 +181,15 @@ function App() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto">
-        <header className="bg-gray-800 border-b border-gray-700 p-6">
+      <main className="flex-1 overflow-auto relative z-10">
+        <header className="header-glass p-6">
           <div className="flex items-center gap-3">
-            <Shield className="w-8 h-8 text-blue-500" />
+            <div className="relative">
+              <Shield className="w-8 h-8 text-blue-500 animate-pulse" />
+              <div className="absolute inset-0 w-8 h-8 bg-blue-500 rounded-full opacity-20 blur-xl"></div>
+            </div>
             <div>
-              <h1 className="text-2xl font-bold" data-testid="dashboard-title">Enterprise AI Security Dashboard</h1>
+              <h1 className="text-2xl font-bold gradient-text" data-testid="dashboard-title">Enterprise AI Security Dashboard</h1>
               <p className="text-gray-400 text-sm">Real-time monitoring and AI-driven threat mitigation | Member 4 Project</p>
             </div>
           </div>
@@ -224,7 +233,7 @@ function App() {
               {/* Charts Row */}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
                 {/* Threat Origin Trend - M4 Task 2 */}
-                <div className="lg:col-span-2 bg-gray-800 rounded-lg p-6 border border-gray-700">
+                <div className="lg:col-span-2 glass-card neon-border rounded-lg p-6 chart-container">
                   <h3 className="text-lg font-semibold mb-4" data-testid="threat-trend-title">
                     Threat Origin Trend (External vs Insider)
                   </h3>
@@ -270,7 +279,7 @@ function App() {
                 </div>
 
                 {/* Risk Distribution */}
-                <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+                <div className="glass-card neon-border rounded-lg p-6 chart-container">
                   <h3 className="text-lg font-semibold mb-4" data-testid="risk-distribution-title">Risk Distribution</h3>
                   <ResponsiveContainer width="100%" height={300}>
                     <PieChart>
@@ -311,7 +320,7 @@ function App() {
               </div>
 
               {/* Threat Timeline */}
-              <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+              <div className="glass-card neon-border rounded-lg p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold" data-testid="threat-timeline-title">Threat Timeline & Recent Alerts</h3>
                   <span className="text-sm text-gray-400">Real-time Threat Log</span>
@@ -332,7 +341,7 @@ function App() {
                       {threats.slice(0, 10).map((threat) => (
                         <tr
                           key={threat.id}
-                          className="border-b border-gray-700 hover:bg-gray-750 transition"
+                          className="border-b border-gray-700 hover:bg-gray-750 transition threat-row-highlight"
                           data-testid="threat-row"
                         >
                           <td className="p-3 text-gray-400">{threat.timestamp}</td>
@@ -376,7 +385,7 @@ function App() {
 
           {/* User Risk Scores View - M4 Task 1 */}
           {activeView === 'user-risks' && (
-            <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <div className="glass-card neon-border rounded-lg p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h2 className="text-xl font-bold">Risk Scores Per User</h2>
@@ -404,9 +413,9 @@ function App() {
                         <td className="p-3">{user.department}</td>
                         <td className="p-3">
                           <div className="flex items-center gap-2">
-                            <div className="w-32 bg-gray-700 rounded-full h-2">
+                            <div className="w-32 bg-gray-700 rounded-full h-2 overflow-hidden">
                               <div
-                                className={`h-2 rounded-full ${
+                                className={`h-2 rounded-full risk-bar transition-all duration-500 ${
                                   user.current_risk_score >= 70 ? 'bg-red-500' :
                                   user.current_risk_score >= 40 ? 'bg-yellow-500' :
                                   'bg-green-500'
@@ -444,7 +453,7 @@ function App() {
 
           {/* Automated Actions View - From M3 Integration */}
           {activeView === 'automated-actions' && (
-            <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <div className="glass-card neon-border rounded-lg p-6">
               <div className="flex items-center justify-between mb-4">
                 <div>
                   <h2 className="text-xl font-bold">Automated Response Actions Log</h2>
@@ -494,7 +503,7 @@ function App() {
           {/* Performance Comparison View - M4 Task 3 */}
           {activeView === 'performance' && (
             <div>
-              <div className="bg-gray-800 rounded-lg p-6 border border-gray-700 mb-6">
+              <div className="glass-card neon-border rounded-lg p-6 mb-6 chart-container">
                 <div className="flex items-center justify-between mb-4">
                   <div>
                     <h2 className="text-xl font-bold">Performance Comparison: AI vs Traditional</h2>
@@ -520,7 +529,7 @@ function App() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {performance.map((metric, index) => (
-                  <div key={index} className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+                  <div key={index} className="glass-card neon-border rounded-lg p-6">
                     <h3 className="text-lg font-bold mb-4">{metric.detection_method}</h3>
                     <div className="space-y-3">
                       <div className="flex justify-between">
@@ -544,7 +553,7 @@ function App() {
 
           {/* All Threats View */}
           {activeView === 'threats' && (
-            <div className="bg-gray-800 rounded-lg p-6 border border-gray-700">
+            <div className="glass-card neon-border rounded-lg p-6">
               <h2 className="text-xl font-bold mb-4">All Threat Events</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -582,13 +591,15 @@ function App() {
 
 function MetricCard({ title, value, icon, color, testId }) {
   return (
-    <div className="bg-gray-800 rounded-lg p-6 border border-gray-700 hover:border-gray-600 transition" data-testid={testId}>
-      <div className="flex items-start justify-between">
+    <div className="glass-card neon-border rounded-lg p-6 metric-card group" data-testid={testId}>
+      <div className="flex items-start justify-between relative z-10">
         <div>
           <p className="text-gray-400 text-sm mb-2">{title}</p>
-          <p className="text-3xl font-bold">{value}</p>
+          <p className="text-3xl font-bold data-stream">{value}</p>
         </div>
-        <div className={color}>{icon}</div>
+        <div className={`${color} group-hover:scale-110 transition-transform duration-300`}>
+          {icon}
+        </div>
       </div>
     </div>
   );
